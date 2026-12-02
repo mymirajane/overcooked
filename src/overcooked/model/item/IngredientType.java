@@ -1,10 +1,11 @@
 package overcooked.model.item;
 
 public enum IngredientType {
-    LETTUCE("Xà lách", true, false),
-    TOMATO("Cà chua", true, false),
-    BREAD("Bánh mì", false, false),
-    MEAT("Thịt", true, true);
+    LETTUCE("Lettuce", true, false),
+    TOMATO("Tomato", true, false),
+    BREAD("Bread", false, false),
+    MEAT("Meat", true, true),
+    CHEESE("Cheese", true, false);
 
     private final String label;
     private final boolean choppable;
@@ -20,12 +21,12 @@ public enum IngredientType {
         return label;
     }
 
-    /** Có cần thái trước khi dùng không. */
+    /** Whether this ingredient needs to be chopped before use. */
     public boolean isChoppable() {
         return choppable;
     }
 
-    /** Có cần nấu sau khi thái không. */
+    /** Whether this ingredient needs to be cooked after chopping. */
     public boolean isCookable() {
         return cookable;
     }

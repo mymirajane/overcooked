@@ -7,7 +7,7 @@ import overcooked.model.item.IngredientKey;
 import overcooked.model.item.IngredientType;
 import overcooked.model.item.Stage;
 
-/** Thực đơn. Thêm món mới chỉ cần thêm một hằng ở đây. */
+/** Menu recipes. Adding a new dish only requires adding a new enum constant here. */
 public enum Recipe {
     SALAD("Salad", 40, 60,
             new IngredientKey(IngredientType.LETTUCE, Stage.CHOPPED),
@@ -16,7 +16,11 @@ public enum Recipe {
             new IngredientKey(IngredientType.BREAD, Stage.RAW),
             new IngredientKey(IngredientType.MEAT, Stage.COOKED),
             new IngredientKey(IngredientType.LETTUCE, Stage.CHOPPED)),
-    DELUXE_BURGER("Burger đặc biệt", 100, 100,
+    CHEESE_BURGER("Cheese Burger", 85, 90,
+            new IngredientKey(IngredientType.BREAD, Stage.RAW),
+            new IngredientKey(IngredientType.MEAT, Stage.COOKED),
+            new IngredientKey(IngredientType.CHEESE, Stage.CHOPPED)),
+    DELUXE_BURGER("Deluxe Burger", 100, 100,
             new IngredientKey(IngredientType.BREAD, Stage.RAW),
             new IngredientKey(IngredientType.MEAT, Stage.COOKED),
             new IngredientKey(IngredientType.LETTUCE, Stage.CHOPPED),
@@ -34,7 +38,7 @@ public enum Recipe {
         this.ingredients = List.of(ingredients);
     }
 
-    /** So khớp không phân biệt thứ tự bỏ vào đĩa. */
+    /** Matches ingredients regardless of the order they were placed onto the plate. */
     public boolean matches(List<IngredientKey> plate) {
         return plate.size() == ingredients.size()
                 && new HashSet<>(plate).equals(new HashSet<>(ingredients));
