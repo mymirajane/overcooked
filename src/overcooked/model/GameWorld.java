@@ -66,8 +66,8 @@ public class GameWorld {
         if (input.interact()) {
             target.interact(player);
         }
-        if (input.work() && player.getHeld() == null) {
-            player.setWorking(target.work(dt));
+        if (input.work()) {
+            player.setWorking(target.work(player, dt));
         }
     }
 
