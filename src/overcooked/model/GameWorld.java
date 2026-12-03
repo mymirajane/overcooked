@@ -1,5 +1,6 @@
 package overcooked.model;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
@@ -8,27 +9,32 @@ import overcooked.model.order.OrderManager;
 import overcooked.model.order.ScoreBoard;
 import overcooked.model.station.Station;
 
-/** Toàn bộ trạng thái của một ván chơi; mỗi khung hình gọi {@link #update}. */
+/** Holds the complete state of a match; updated every frame via {@link #update}. */
 public class GameWorld {
+    private final Level level;
     private final OrderManager orders;
     private final ScoreBoard scoreBoard = new ScoreBoard();
     private final KitchenMap map;
     private final List<Player> players;
-    private double timeLeft = GameConfig.ROUND_SECONDS;
+    private final List<Goal> goals;
+    private double timeLeft;
 
     public GameWorld(Random random) {
-        orders = new OrderManager(new OrderFactory(random));
-        orders.addListener(scoreBoard);
-        map = new KitchenMap(KitchenMap.SPLIT_KITCHEN, orders);
-        players = List.of(
-                new Player("P1", map.spawn(0)[0], map.spawn(0)[1]),
-                new Player("P2", map.spawn(1)[0], map.spawn(1)[1]));
+        this(Level.DEFAULT_SANDBOX, random);
     }
 
-    /**
-     * @param dt     số giây trôi qua kể từ khung hình trước
-     * @param inputs lệnh của từng người chơi, theo đúng thứ tự P1, P2
-     */
+    public GameWorld(Level level, Random random) {
+        this.level = level;
+        this.orders = new OrderManager(new OrderFactory(random, level.menu()), level.orderInterval());
+        this.orders.addListener(scoreBoard);
+        this.map = new KitchenMap(level.layout(), orders);
+        this.players = List.of(
+                new Player("P1", map.spawn(0)[0], map.spawn(0)[1]),
+                new Player("P2", map.spawn(1)[0], map.spawn(1)[1]));
+        this.goals = level.createGoals();
+        this.timeLeft = level.timeLimit();
+    }
+
     public void update(double dt, PlayerInput... inputs) {
         if (isOver()) {
             return;
@@ -41,9 +47,12 @@ public class GameWorld {
             control(player, input, dt);
         }
         for (Station station : map.getStations()) {
-            station.update(dt); // đa hình: chỉ bếp nấu thực sự làm gì đó
+            station.update(dt);
         }
         orders.update(dt);
+        for (Goal goal : goals) {
+            goal.update(this);
+        }
     }
 
     private void control(Player player, PlayerInput input, double dt) {
@@ -68,6 +77,18 @@ public class GameWorld {
 
     public double getTimeLeft() {
         return timeLeft;
+    }
+
+    public Level getLevel() {
+        return level;
+    }
+
+    public List<Goal> getGoals() {
+        return Collections.unmodifiableList(goals);
+    }
+
+    public int getStars() {
+        return scoreBoard.stars(level.starScores());
     }
 
     public KitchenMap getMap() {

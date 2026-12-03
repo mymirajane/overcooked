@@ -35,7 +35,6 @@ public class ScoreBoard implements OrderListener {
         return missed;
     }
 
-    /** 0..3 sao ở màn kết thúc. */
     public int stars() {
         if (score >= 300) {
             return 3;
@@ -44,5 +43,15 @@ public class ScoreBoard implements OrderListener {
             return 2;
         }
         return score >= 80 ? 1 : 0;
+    }
+
+    public int stars(int[] thresholds) {
+        if (score >= thresholds[2]) {
+            return 3;
+        }
+        if (score >= thresholds[1]) {
+            return 2;
+        }
+        return score >= thresholds[0] ? 1 : 0;
     }
 }

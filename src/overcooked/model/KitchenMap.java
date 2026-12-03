@@ -15,17 +15,16 @@ import overcooked.model.station.StoveStation;
 import overcooked.model.station.TrashStation;
 
 /**
- * Bản đồ lưới ô vuông, đọc từ chuỗi ký tự:
+ * Tile-based kitchen map parsed from a string grid:
  * <pre>
- *   .  sàn               #  quầy trống        C  thớt
- *   S  bếp nấu           P  chồng đĩa         D  cửa giao món
- *   X  thùng rác         L T B M  thùng xà lách / cà chua / bánh mì / thịt
- *   1 2  vị trí xuất phát của người chơi
+ *   .  floor             #  empty counter     C  chopping board
+ *   S  stove             P  plate stack       D  delivery counter
+ *   X  trash bin         L T B M K  lettuce / tomato / bread / meat / cheese crates
+ *   1 2  player spawn positions
  * </pre>
  */
 public class KitchenMap {
 
-    /** Bếp chia đôi: trái sơ chế, phải nấu và giao -> buộc phải chuyền đồ qua giữa. */
     public static final String[] SPLIT_KITCHEN = {
             "#LTBMK##SSS##",
             "#.....#.....D",
@@ -36,6 +35,30 @@ public class KitchenMap {
             "#.....#.....#",
             "##CX####PX###",
     };
+
+    public static final String[] LEVEL_1_MAP = {
+            "#LT#####P####",
+            "#.....#.....D",
+            "C.....#.....D",
+            "#.1...#...2.#",
+            "C.....#.....#",
+            "#.....#.....#",
+            "#.....#.....#",
+            "###X#####X###",
+    };
+
+    public static final String[] LEVEL_2_MAP = {
+            "#LTBM###SS###",
+            "#.....#.....D",
+            "C.....#.....D",
+            "#.1...#...2.#",
+            "#.....#.....P",
+            "C.....#.....#",
+            "#.....#.....#",
+            "##X#####PX###",
+    };
+
+    public static final String[] LEVEL_3_MAP = SPLIT_KITCHEN;
 
     private final int cols;
     private final int rows;
@@ -52,7 +75,7 @@ public class KitchenMap {
 
         for (int row = 0; row < rows; row++) {
             if (layout[row].length() != cols) {
-                throw new IllegalArgumentException("Hàng " + row + " dài khác các hàng còn lại");
+                throw new IllegalArgumentException("Row " + row + " has a different length");
             }
             for (int col = 0; col < cols; col++) {
                 char symbol = layout[row].charAt(col);
@@ -68,13 +91,12 @@ public class KitchenMap {
             }
         }
         if (first == null || second == null) {
-            throw new IllegalArgumentException("Bản đồ thiếu vị trí xuất phát 1 hoặc 2");
+            throw new IllegalArgumentException("Map is missing player spawn 1 or 2");
         }
         spawns.add(first);
         spawns.add(second);
     }
 
-    /** Simple Factory: mỗi ký tự trên bản đồ sinh ra một loại quầy. */
     private static Station createStation(char symbol, int col, int row, OrderManager orders) {
         return switch (symbol) {
             case '#' -> new CounterStation(col, row);
@@ -88,11 +110,10 @@ public class KitchenMap {
             case 'B' -> new CrateStation(col, row, IngredientType.BREAD);
             case 'M' -> new CrateStation(col, row, IngredientType.MEAT);
             case 'K' -> new CrateStation(col, row, IngredientType.CHEESE);
-            default -> throw new IllegalArgumentException("Ký tự bản đồ không hợp lệ: " + symbol);
+            default -> throw new IllegalArgumentException("Invalid map symbol: " + symbol);
         };
     }
 
-    /** Điểm (x, y) theo đơn vị ô có nằm trong vật cản không. */
     boolean isSolid(double x, double y) {
         int col = (int) Math.floor(x);
         int row = (int) Math.floor(y);

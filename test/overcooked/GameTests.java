@@ -6,6 +6,9 @@ import java.util.HashSet;
 import java.util.Random;
 import java.util.Set;
 
+import overcooked.model.Goal;
+import overcooked.model.Level;
+import overcooked.model.LevelProgress;
 import overcooked.model.Direction;
 import overcooked.model.GameConfig;
 import overcooked.model.GameWorld;
@@ -34,6 +37,7 @@ public class GameTests {
         kitchenIsSplit();
         saladAndBurgerPlaythrough();
         ordersAndPenalties();
+        levelsAndGoals();
 
         System.out.println(passed + " passed, " + failed + " failed");
         if (failed > 0) {
@@ -323,5 +327,49 @@ public class GameTests {
         for (double t = 0; t < seconds; t += 0.05) {
             w.update(0.05);
         }
+    }
+    private static void levelsAndGoals() {
+       
+        for (Level level : Level.ALL) {
+            GameWorld w = new GameWorld(level, new Random(1));
+            Set<Integer> left = floorFrom(w.getMap(), 2, 3);
+            Set<Integer> right = floorFrom(w.getMap(), 10, 3);
+            check(left.stream().noneMatch(right::contains), "level " + level.number() + " kitchen must be split");
+            wait(w, 0.1);
+            check(w.getOrders().getActive().size() == 1, "level " + level.number() + " spawns opening order");
+            check(level.menu().contains(w.getOrders().getActive().get(0).getRecipe()),
+                    "level " + level.number() + " order comes from level menu");
+        }
+
+        GameWorld l1 = new GameWorld(Level.LEVEL_1, new Random(1));
+        Goal deliverGoal = l1.getGoals().get(0);
+        Goal noMissGoal = l1.getGoals().get(1);
+        check(!deliverGoal.isMet() && noMissGoal.isMet(), "initial Level 1 goals state");
+        for (int i = 0; i < 3; i++) {
+            l1.getOrders().add(new Order(Recipe.SALAD));
+            l1.getOrders().deliver(Recipe.SALAD.ingredients());
+        }
+        l1.update(0.01);
+        check(deliverGoal.isMet(), "DeliverCountGoal met after 3 deliveries");
+
+        wait(l1, 70);
+        check(!noMissGoal.isMet(), "NoMissedOrderGoal fails when an order expires");
+
+        GameWorld l2 = new GameWorld(Level.LEVEL_2, new Random(1));
+        Goal noBurnGoal = l2.getGoals().get(1);
+        check(noBurnGoal.isMet(), "NoBurnGoal starts satisfied");
+        Ingredient meat = new Ingredient(IngredientType.MEAT);
+        meat.chop(GameConfig.CHOP_SECONDS);
+        l2.getPlayers().get(1).setHeld(meat);
+        l2.getMap().stationAt(8, 0).interact(l2.getPlayers().get(1));
+        wait(l2, GameConfig.COOK_SECONDS + GameConfig.BURN_SECONDS + 0.5);
+        check(!noBurnGoal.isMet(), "NoBurnGoal fails when food burns");
+
+        LevelProgress progress = new LevelProgress();
+        check(progress.isUnlocked(0) && !progress.isUnlocked(1), "only Level 1 unlocked initially");
+        progress.recordCompletion(0, 0);
+        check(!progress.isUnlocked(1), "0 stars does not unlock Level 2");
+        progress.recordCompletion(0, 1);
+        check(progress.isUnlocked(1) && progress.bestStars(0) == 1, "1 star unlocks Level 2");
     }
 }
