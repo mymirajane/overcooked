@@ -23,6 +23,8 @@ import overcooked.model.order.Order;
 import overcooked.model.order.Recipe;
 import overcooked.model.station.Station;
 import overcooked.model.station.StationKind;
+import overcooked.model.item.Extinguisher;
+import overcooked.model.station.StoveStation;
 
 public class GameTests {
     private static int passed;
@@ -38,6 +40,7 @@ public class GameTests {
         saladAndBurgerPlaythrough();
         ordersAndPenalties();
         levelsAndGoals();
+        fireAndExtinguisher();
 
         System.out.println(passed + " passed, " + failed + " failed");
         if (failed > 0) {
@@ -371,5 +374,44 @@ public class GameTests {
         check(!progress.isUnlocked(1), "0 stars does not unlock Level 2");
         progress.recordCompletion(0, 1);
         check(progress.isUnlocked(1) && progress.bestStars(0) == 1, "1 star unlocks Level 2");
+    }
+    private static void fireAndExtinguisher() {
+        GameWorld w = new GameWorld(new Random(1));
+        StoveStation stove = (StoveStation) w.getMap().stationAt(8, 0);
+        Station extRack = w.getMap().stationAt(12, 5);
+        Player p2 = w.getPlayers().get(1);
+
+        check(extRack.getItem() instanceof Extinguisher, "extinguisher rack starts with an extinguisher");
+
+        press(w, 1, 12, 5);
+        check(p2.getHeld() instanceof Extinguisher, "player picks up extinguisher");
+        press(w, 1, 9, 7);
+        check(p2.getHeld() instanceof Extinguisher, "trash station does not delete extinguisher");
+        press(w, 1, 12, 5);
+        check(p2.getHeld() == null && extRack.getItem() instanceof Extinguisher, "extinguisher returns to rack");
+
+        p2.setHeld(new Ingredient(IngredientType.BREAD));
+        extRack.interact(p2);
+        check(p2.getHeld() != null, "extinguisher rack rejects bread");
+        p2.setHeld(null);
+
+        Ingredient meat = new Ingredient(IngredientType.MEAT);
+        meat.chop(GameConfig.CHOP_SECONDS);
+        p2.setHeld(meat);
+        stove.interact(p2);
+        wait(w, GameConfig.COOK_SECONDS + GameConfig.BURN_SECONDS + GameConfig.FIRE_SECONDS + 0.5);
+        check(stove.isOnFire(), "stove catches fire when burnt food is left unattended");
+
+        press(w, 1, 8, 0);
+        check(p2.getHeld() == null && stove.isOnFire(), "cannot pick up item while stove is on fire");
+        hold(w, 1, 8, 0);
+        check(stove.isOnFire(), "empty-handed work cannot extinguish fire");
+
+        press(w, 1, 12, 5);
+        hold(w, 1, 8, 0);
+        check(!stove.isOnFire(), "extinguisher puts out stove fire");
+        press(w, 1, 12, 5); // return extinguisher
+        press(w, 1, 8, 0);  // now burnt meat can be removed
+        check(p2.getHeld() != null && stove.getItem() == null, "burnt meat can be removed after fire is out");
     }
 }

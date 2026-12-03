@@ -5,13 +5,13 @@ import overcooked.model.item.IngredientType;
 import overcooked.model.item.Item;
 
 /**
- * Lớp cha của mọi quầy bếp. {@link #interact} mặc định là "lấy / đặt / gộp";
- * mỗi quầy đặc biệt chỉ ghi đè phần khác biệt.
+ * Parent class for all kitchen stations. Default {@link #interact} handles pick up / place / merge;
+ * specialized stations override only what differs.
  */
 public abstract class Station implements Interactable {
     private final int col;
     private final int row;
-    private Item item; // món đang nằm trên quầy
+    private Item item;
 
     protected Station(int col, int row) {
         this.col = col;
@@ -22,7 +22,7 @@ public abstract class Station implements Interactable {
     public void interact(Player player) {
         Item held = player.getHeld();
         if (held == null) {
-            player.setHeld(item); // cầm lên (null nếu quầy trống)
+            player.setHeld(item);
             item = null;
         } else if (item == null) {
             if (accepts(held)) {
@@ -30,35 +30,40 @@ public abstract class Station implements Interactable {
                 player.setHeld(null);
             }
         } else if (item.absorb(held)) {
-            player.setHeld(null); // bỏ nguyên liệu vào đĩa trên quầy
+            player.setHeld(null);
         } else if (held.absorb(item)) {
-            item = null;          // hứng nguyên liệu trên quầy bằng đĩa đang cầm
+            item = null;
         }
     }
 
-    /** Quầy này có cho đặt món đó xuống không. */
     protected boolean accepts(Item candidate) {
         return true;
     }
 
-    /** Người chơi đang giữ phím làm việc. @return true nếu có việc để làm. */
+    /** Player holds the work key (empty-handed by default). @return true if work was performed. */
     public boolean work(double dt) {
         return false;
     }
 
-    /** Gọi mỗi khung hình cho những quầy tự chạy theo thời gian. */
+    public boolean work(Player player, double dt) {
+        return player.getHeld() == null && work(dt);
+    }
+
     public void update(double dt) {
     }
 
     public abstract StationKind kind();
 
-    /** Loại nguyên liệu mà quầy cung cấp, null nếu không phải thùng nguyên liệu. */
     public IngredientType supplies() {
         return null;
     }
 
     public Item getItem() {
         return item;
+    }
+
+    protected void setItem(Item item) {
+        this.item = item;
     }
 
     public int getCol() {
