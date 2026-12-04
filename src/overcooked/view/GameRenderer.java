@@ -1,5 +1,6 @@
 package overcooked.view;
 
+import java.awt.Color;
 import java.awt.Graphics2D;
 
 import overcooked.model.GameWorld;
@@ -23,7 +24,8 @@ public final class GameRenderer {
             boolean muted,
             double time
     ) {
-        decor.drawBackdrop(g, time);
+        double dayProgress = computeDayProgress(world);
+        decor.drawBackdrop(g, time, dayProgress);
 
         if (world != null) {
             hud.draw(g, world);
@@ -35,6 +37,13 @@ public final class GameRenderer {
         }
         if (popups != null) {
             popups.draw(g);
+        }
+
+        // Subtle warm twilight/night tint over the kitchen when time runs low
+        if (world != null && screen == Screen.PLAYING && dayProgress > 0.55) {
+            int alpha = (int) Math.min(72, Math.round((dayProgress - 0.55) * 160));
+            g.setColor(new Color(18, 12, 42, alpha));
+            g.fillRect(Theme.KITCHEN_X, Theme.KITCHEN_Y, Theme.KITCHEN_WIDTH, Theme.KITCHEN_HEIGHT);
         }
 
         decor.drawFooter(g, muted);
@@ -51,5 +60,13 @@ public final class GameRenderer {
             case PLAYING -> {
             }
         }
+    }
+
+    private static double computeDayProgress(GameWorld world) {
+        if (world == null || world.getLevel() == null || world.getLevel().timeLimit() <= 0) {
+            return 0.0;
+        }
+        double ratio = 1.0 - (world.getTimeLeft() / world.getLevel().timeLimit());
+        return Math.max(0.0, Math.min(1.0, ratio));
     }
 }
