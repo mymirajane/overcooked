@@ -7,8 +7,10 @@ import overcooked.model.item.IngredientKey;
 import overcooked.model.item.Item;
 import overcooked.model.item.Stage;
 
+/** Stove: cooks over time, burns if left too long, and catches fire if burnt food remains unattended. */
 public class StoveStation extends Station {
     private boolean onFire;
+    private boolean cooledAfterFire;
     private double fireTimer;
     private double extinguishTimer;
 
@@ -24,14 +26,17 @@ public class StoveStation extends Station {
     @Override
     public void interact(Player player) {
         if (onFire) {
-            return; 
+            return; // Must extinguish the fire before removing or placing items
         }
         super.interact(player);
+        if (getItem() == null) {
+            cooledAfterFire = false;
+        }
     }
 
     @Override
     public void update(double dt) {
-        if (onFire || getItem() == null) {
+        if (onFire || cooledAfterFire || getItem() == null) {
             return;
         }
         getItem().cook(dt);
@@ -55,6 +60,7 @@ public class StoveStation extends Station {
         extinguishTimer += dt;
         if (extinguishTimer >= GameConfig.EXTINGUISH_SECONDS) {
             onFire = false;
+            cooledAfterFire = true;
             fireTimer = 0;
             extinguishTimer = 0;
         }

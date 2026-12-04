@@ -410,6 +410,8 @@ public class GameTests {
         press(w, 1, 12, 5);
         hold(w, 1, 8, 0);
         check(!stove.isOnFire(), "extinguisher puts out stove fire");
+        wait(w, GameConfig.FIRE_SECONDS + 2.0);
+        check(!stove.isOnFire(), "extinguished stove does not reignite with the same burnt food");
         press(w, 1, 12, 5); // return extinguisher
         press(w, 1, 8, 0);  // now burnt meat can be removed
         check(p2.getHeld() != null && stove.getItem() == null, "burnt meat can be removed after fire is out");
