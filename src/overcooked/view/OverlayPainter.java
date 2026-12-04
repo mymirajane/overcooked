@@ -51,8 +51,7 @@ final class OverlayPainter {
         drawHumanChef(g, cx - 114, 182 + bob, Theme.PLAYER_COLORS[0]);
         drawHumanChef(g, cx + 114, 182 - bob, Theme.PLAYER_COLORS[1]);
 
-        PixelFont.centered(g, "P1 PREPARE  -  P2 COOK & SERVE", cx, 160, Theme.CREAM, 1);
-        PixelFont.centered(g, "PRESS ENTER TO COOK", cx, 178, Theme.ACCENT, 1);
+        PixelFont.centered(g, "P1 PREPARE  -  P2 COOK AND SERVE", cx, 160, Theme.CREAM, 1);        PixelFont.centered(g, "PRESS ENTER TO COOK", cx, 178, Theme.ACCENT, 1);
         PixelFont.centered(g, "M : MUTE / UNMUTE AUDIO", cx, 196, Theme.CREAM, 1);
     }
 

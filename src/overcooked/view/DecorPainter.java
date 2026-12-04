@@ -6,7 +6,7 @@ import java.awt.Graphics2D;
 import overcooked.view.pixel.PixelFont;
 import overcooked.view.pixel.Pixels;
 
-/** Draws the restaurant backdrop, dining wall with day/sunset/night windows, sign, bunting, and footer. */
+/** Draws the restaurant backdrop, dining wall with day/night windows, sign, bunting, and footer. */
 final class DecorPainter {
 
     void drawBackdrop(Graphics2D g, double time, double dayProgress) {
@@ -27,20 +27,30 @@ final class DecorPainter {
             g.fillPolygon(new int[]{fx, fx + 9, fx + 4}, new int[]{wallY + 2, wallY + 2, wallY + 7}, 3);
         }
 
-        Color skyColor = interpolateSky(dayProgress);
+        boolean isNight = dayProgress >= 0.75;
+        int skyRgb = isNight ? 0x161E3D : 0x7EC4EB;
         int[] windowX = {16, 66, 218, 268};
-        for (int i = 0; i < windowX.length; i++) {
-            int wx = windowX[i];
+        for (int wx : windowX) {
             int wy = wallY + 5;
-            Pixels.panel(g, wx, wy, 32, 20, skyColor.getRGB(), 0x6E4229);
+            Pixels.panel(g, wx, wy, 32, 20, skyRgb, 0x6E4229);
+
+            if (!isNight) {
+                // Morning sun
+                g.setColor(new Color(0xFFE45E));
+                g.fillOval(wx + 22, wy + 3, 5, 5);
+            }
+
+            // Trees along bottom of window
+            g.setColor(new Color(isNight ? 0x10202B : 0x3B9E48));
+            g.fillOval(wx + 2, wy + 12, 10, 7);
+            g.fillOval(wx + 12, wy + 11, 10, 8);
+            g.fillOval(wx + 21, wy + 12, 9, 7);
+            g.fillRect(wx + 1, wy + 16, 30, 3);
+
+            // Window frame bars
             g.setColor(new Color(0x6E4229));
             g.fillRect(wx + 15, wy + 1, 2, 18);
             g.fillRect(wx + 1, wy + 9, 30, 2);
-            if (dayProgress > 0.65) {
-                g.setColor(Theme.ACCENT);
-                g.fillRect(wx + 5, wy + 4, 2, 2);
-                g.fillRect(wx + 23, wy + 13, 2, 2);
-            }
         }
 
         int signW = 86;
@@ -106,21 +116,5 @@ final class DecorPainter {
                 g.fillPolygon(new int[]{mx, mx - 2, mx + 2}, new int[]{my + 2, my - 2, my - 2}, 3);
             }
         }
-    }
-
-    private static Color interpolateSky(double p) {
-        if (p < 0.5) {
-            double t = p / 0.5;
-            return blend(new Color(0x7EC4EB), new Color(0xF08A4B), t);
-        }
-        double t = (p - 0.5) / 0.5;
-        return blend(new Color(0xF08A4B), new Color(0x1B2347), t);
-    }
-
-    private static Color blend(Color a, Color b, double t) {
-        int r = (int) Math.round(a.getRed() + (b.getRed() - a.getRed()) * t);
-        int g = (int) Math.round(a.getGreen() + (b.getGreen() - a.getGreen()) * t);
-        int bl = (int) Math.round(a.getBlue() + (b.getBlue() - a.getBlue()) * t);
-        return new Color(r, g, bl);
     }
 }
