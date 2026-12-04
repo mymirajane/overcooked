@@ -13,6 +13,7 @@ import overcooked.model.station.PlateStation;
 import overcooked.model.station.Station;
 import overcooked.model.station.StoveStation;
 import overcooked.model.station.TrashStation;
+import overcooked.model.station.ExtinguisherStation;
 
 /**
  * Tile-based kitchen map parsed from a string grid:
@@ -31,7 +32,7 @@ public class KitchenMap {
             "C.....#.....D",
             "#.1...#...2.#",
             "C.....#.....P",
-            "#.....#.....#",
+            "#.....#.....E",
             "#.....#.....#",
             "##CX####PX###",
     };
@@ -53,7 +54,7 @@ public class KitchenMap {
             "C.....#.....D",
             "#.1...#...2.#",
             "#.....#.....P",
-            "C.....#.....#",
+            "C.....#.....E",
             "#.....#.....#",
             "##X#####PX###",
     };
@@ -110,6 +111,7 @@ public class KitchenMap {
             case 'B' -> new CrateStation(col, row, IngredientType.BREAD);
             case 'M' -> new CrateStation(col, row, IngredientType.MEAT);
             case 'K' -> new CrateStation(col, row, IngredientType.CHEESE);
+            case 'E' -> new ExtinguisherStation(col, row);
             default -> throw new IllegalArgumentException("Invalid map symbol: " + symbol);
         };
     }
